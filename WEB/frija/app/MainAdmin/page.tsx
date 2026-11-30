@@ -114,7 +114,7 @@ export default async function Home() {
                   <span className="text-[#d9a441] group-hover:text-[#120f0d] text-xl mb-1 transition-colors">
                     📊
                   </span>
-                    Ver Reporte de Ventas
+                    Reporte de Ventas
                 </div>
                 </Link>
 

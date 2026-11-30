@@ -20,11 +20,12 @@ export default function InicioLayout({
         <div className="absolute -bottom-32 left-1/3 h-[32rem] w-[32rem] rounded-full bg-[#18181b]/50 blur-[140px]" />
       </div>
 
-      {/* SIDEBAR EXPANDIBLE */}
+      {/* SIDEBAR PARA PC */}
       <aside
         className="
           group fixed left-0 top-0 z-50
-          flex h-screen w-20 flex-col
+          hidden lg:flex
+          h-screen w-20 flex-col
           overflow-hidden
           border-r border-white/10
           bg-[#0a0a0c]/90
@@ -52,61 +53,34 @@ export default function InicioLayout({
         {/* NAVEGACIÓN */}
         <nav className="flex flex-col gap-3">
 
-          {/* INICIO */}
           <Link
             href="/MainAdmin"
             title="Inicio"
-            className="
-              flex h-12 min-w-[224px] items-center gap-4
-              rounded-xl px-4
-              text-sm font-medium text-white/70
-              transition-colors duration-200
-              hover:bg-white/10 hover:text-white
-            "
+            className="flex h-12 min-w-[224px] items-center gap-4 rounded-xl px-4 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <span className="flex w-5 shrink-0 justify-center text-xl">
-              ⌂
-            </span>
+            <span className="flex w-5 shrink-0 justify-center text-xl">⌂</span>
             <span className="whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100">
               Inicio
             </span>
           </Link>
 
-          {/* ADMINISTRACIÓN */}
           <Link
             href="/MainAdmin/AdminResources"
             title="Administración"
-            className="
-              flex h-12 min-w-[224px] items-center gap-4
-              rounded-xl px-4
-              text-sm font-medium text-white/70
-              transition-colors duration-200
-              hover:bg-white/10 hover:text-white
-            "
+            className="flex h-12 min-w-[224px] items-center gap-4 rounded-xl px-4 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <span className="flex w-5 shrink-0 justify-center text-xl">
-              ⚙
-            </span>
+            <span className="flex w-5 shrink-0 justify-center text-xl">⚙</span>
             <span className="whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100">
               Administración
             </span>
           </Link>
 
-          {/* CERRAR SESIÓN */}
           <Link
             href="/"
             title="Cerrar sesión"
-            className="
-              flex h-12 min-w-[224px] items-center gap-4
-              rounded-xl px-4
-              text-sm font-medium text-red-400/80
-              transition-colors duration-200
-              hover:bg-red-500/10 hover:text-red-400
-            "
+            className="flex h-12 min-w-[224px] items-center gap-4 rounded-xl px-4 text-sm font-medium text-red-400/80 transition-colors hover:bg-red-500/10 hover:text-red-400"
           >
-            <span className="flex w-5 shrink-0 justify-center text-xl">
-              ↪
-            </span>
+            <span className="flex w-5 shrink-0 justify-center text-xl">↪</span>
             <span className="whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100">
               Cerrar sesión
             </span>
@@ -122,19 +96,74 @@ export default function InicioLayout({
           <img
             src="/Images/logo_gral.png"
             alt="Logo Frija"
-            className="
-              w-36 min-w-36 object-contain
-              opacity-0 transition-opacity duration-200
-              group-hover:opacity-80
-            "
+            className="w-36 min-w-36 object-contain opacity-0 transition-opacity duration-200 group-hover:opacity-80"
           />
           */}
 
         </div>
       </aside>
 
-      {/* CONTENIDO: NO SE MUEVE AL EXPANDIR LA SIDEBAR */}
-      <main className="min-h-screen pl-20">
+      {/* BARRA SUPERIOR PARA TABLET Y TELÉFONO */}
+      <header
+        className="
+          fixed left-0 top-0 z-50
+          flex w-full items-center justify-between
+          border-b border-white/10
+          bg-[#0a0a0c]/95
+          px-4 py-3
+          shadow-xl backdrop-blur-xl
+          lg:hidden
+        "
+      >
+        {/* NAVEGACIÓN */}
+        <nav className="flex items-center gap-2 sm:gap-4">
+
+          <Link
+            href="/MainAdmin"
+            title="Inicio"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            ⌂
+          </Link>
+
+          <Link
+            href="/MainAdmin/AdminResources"
+            title="Administración"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            ⚙
+          </Link>
+
+          <Link
+            href="/"
+            title="Cerrar sesión"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-red-400/80 transition-colors hover:bg-red-500/10 hover:text-red-400"
+          >
+            ↪
+          </Link>
+
+        </nav>
+
+        {/* INFORMACIÓN DE SESIÓN */}
+        <div className="max-w-[45%] truncate text-xs text-gray-300">
+          <Suspense
+            fallback={
+              <span className="text-gray-500">
+                Cargando...
+              </span>
+            }
+          >
+            <SessionHeader />
+          </Suspense>
+        </div>
+
+        {/* LOGO SUPERIOR: DESCOMENTAR PARA MOSTRAR */}
+        
+        
+      </header>
+
+      {/* CONTENIDO PRINCIPAL */}
+      <main className="min-h-screen pl-0 pt-16 lg:pl-20 lg:pt-0">
         {children}
       </main>
     </>
