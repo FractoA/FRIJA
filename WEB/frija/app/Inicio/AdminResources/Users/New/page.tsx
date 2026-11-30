@@ -110,43 +110,87 @@ export default function AgregarUsuarioPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen text-white flex flex-col font-sans">
-      <div className="w-full bg-[#f4f1ec] text-[#1f2420] px-8 py-3.5 border-b border-black/10 flex items-center justify-between">
+  
+return (
+  <div className="fixed inset-0 z-50 flex items-center justify-center
+    bg-black/70 backdrop-blur-sm p-4">
+
+    {/* Ventana flotante */}
+    <div className="relative flex flex-col w-full max-w-3xl
+      max-h-[90vh] bg-[#29312D] text-white rounded-2xl
+      shadow-2xl border border-white/10 overflow-hidden">
+
+      {/* Encabezado */}
+      <div className="shrink-0 flex items-center justify-between
+        px-8 py-5 bg-[#3B443F] border-b border-white/10">
+
         <div className="flex items-center gap-3">
-          <span className="text-xl font-normal leading-none">+</span>
-          <h1 className="text-lg font-medium tracking-tight">
-            Agregar Usuario
-          </h1>
+          <div className="w-10 h-10 rounded-xl bg-[#D9A441]
+            flex items-center justify-center text-[#171A18] text-2xl">
+            +
+          </div>
+
+          <div>
+            <h1 className="text-xl font-semibold">
+              Agregar Usuario
+            </h1>
+            <p className="text-xs text-gray-300 mt-1">
+              Registra un nuevo usuario en el sistema
+            </p>
+          </div>
         </div>
 
-        <div className="text-right leading-tight">
-          <p className="text-base font-medium text-[#2a302b]">Admin_User</p>
-          <p className="text-xs italic text-gray-500">Administrador</p>
-        </div>
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="w-9 h-9 rounded-lg flex items-center
+            justify-center text-gray-300 hover:bg-white/10
+            hover:text-white transition-colors text-2xl cursor-pointer"
+        >
+          ×
+        </button>
       </div>
 
-      <main className="flex-1 p-8 max-w-6xl mx-auto w-full flex flex-col justify-between">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-10 mt-2">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-            <div className="flex flex-col gap-6">
+      {/* Contenido desplazable */}
+      <div className="overflow-y-auto flex-1">
+
+        <form onSubmit={handleSubmit} className="p-8 space-y-7">
+
+          {/* DATOS PERSONALES */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Datos personales
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
               <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">
-                  Nombre <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Nombre <span className="text-[#D9A441]">*</span>
                 </label>
+
                 <input
                   type="text"
                   required
                   value={form.nombre}
                   onChange={(e) => handleChange("nombre", e.target.value)}
-                  className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors"
+                  placeholder="Nombre"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">
-                  Apellido Paterno <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Apellido Paterno <span className="text-[#D9A441]">*</span>
                 </label>
+
                 <input
                   type="text"
                   required
@@ -154,133 +198,213 @@ export default function AgregarUsuarioPage() {
                   onChange={(e) =>
                     handleChange("apellidoPaterno", e.target.value)
                   }
-                  className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors"
+                  placeholder="Apellido paterno"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-2">
-                Apellido Materno
-              </label>
-              <input
-                type="text"
-                value={form.apellidoMaterno}
-                onChange={(e) =>
-                  handleChange("apellidoMaterno", e.target.value)
-                }
-                className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-            <div className="flex flex-col gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">
-                  Correo <span className="text-red-500">*</span>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Apellido Materno
                 </label>
+
+                <input
+                  type="text"
+                  value={form.apellidoMaterno}
+                  onChange={(e) =>
+                    handleChange("apellidoMaterno", e.target.value)
+                  }
+                  placeholder="Apellido materno"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
+                />
+              </div>
+
+            </div>
+          </section>
+
+          <div className="border-t border-white/10" />
+
+          {/* INFORMACIÓN DE CONTACTO */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Información de contacto
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Correo <span className="text-[#D9A441]">*</span>
+                </label>
+
                 <input
                   type="email"
                   required
                   value={form.correo}
                   onChange={(e) => handleChange("correo", e.target.value)}
-                  className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors"
+                  placeholder="correo@ejemplo.com"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
                   Teléfono
                 </label>
+
                 <input
                   type="tel"
                   value={form.telefono}
                   onChange={(e) => handleChange("telefono", e.target.value)}
-                  className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors"
+                  placeholder="Número de teléfono"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-2">
-                Contraseña
-              </label>
-              <input
-                type="password"
-                value={form.contrasena}
-                onChange={(e) => handleChange("contrasena", e.target.value)}
-                className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors"
-              />
-            </div>
-          </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Contraseña
+                </label>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div className="w-full md:w-1/2 md:pr-8" ref={dropdownRef}>
-              <label className="block text-sm font-medium text-gray-200 mb-2">
-                Rol <span className="text-red-500">*</span>
-              </label>
-
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setRolAbierto((prev) => !prev)}
-                  className="w-full bg-[#d9a441] hover:bg-[#e3b14f] text-[#1f2420] text-sm font-medium px-4 py-2.5 rounded-lg flex items-center justify-between transition-colors cursor-pointer"
-                >
-                  <span>{form.rol || "Seleccionar >>"}</span>
-                </button>
-
-                {rolAbierto && (
-                  <div className="mt-1.5 ml-3 w-full bg-[#f4cd78] text-[#1f2420] rounded-lg shadow-xl overflow-hidden z-20 border border-[#d9a441]">
-                    {ROLES_DISPONIBLES.map((rolItem) => (
-                      <button
-                        key={rolItem}
-                        type="button"
-                        onClick={() => {
-                          handleChange("rol", rolItem);
-                          setRolAbierto(false);
-                        }}
-                        className={`w-full text-left px-5 py-2.5 text-sm transition-colors cursor-pointer ${
-                          form.rol === rolItem
-                            ? "bg-[#d9a441] font-semibold"
-                            : "hover:bg-[#ecc063]"
-                        }`}
-                      >
-                        {rolItem}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <input
+                  type="password"
+                  value={form.contrasena}
+                  onChange={(e) => handleChange("contrasena", e.target.value)}
+                  placeholder="Contraseña"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
+                />
               </div>
-            </div>
 
-            <div className="flex flex-col items-end gap-3">
-              {feedback && (
-                <p className="text-xs font-medium text-red-400">
-                  {feedback}
-                </p>
+            </div>
+          </section>
+
+          <div className="border-t border-white/10" />
+
+          {/* PERMISOS Y ACCESO */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Permisos y acceso
+            </h2>
+
+            <div className="relative" ref={dropdownRef}>
+
+              <label className="block text-sm font-medium
+                text-gray-200 mb-2">
+                Rol <span className="text-[#D9A441]">*</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() => setRolAbierto((prev) => !prev)}
+                className="w-full bg-[#414944] text-white text-sm
+                  px-4 py-3 rounded-xl border border-white/10
+                  flex items-center justify-between
+                  hover:border-[#D9A441] transition-all cursor-pointer"
+              >
+                <span className={form.rol ? "text-white" : "text-gray-400"}>
+                  {form.rol || "Seleccionar un rol"}
+                </span>
+
+                <span className="text-[#D9A441]">
+                  {rolAbierto ? "▲" : "▼"}
+                </span>
+              </button>
+
+              {rolAbierto && (
+                <div className="absolute top-full left-0 mt-2
+                  w-full bg-[#3B443F] border border-white/10
+                  rounded-xl shadow-2xl overflow-hidden z-40">
+
+                  {ROLES_DISPONIBLES.map((rolItem) => (
+                    <button
+                      key={rolItem}
+                      type="button"
+                      onClick={() => {
+                        handleChange("rol", rolItem);
+                        setRolAbierto(false);
+                      }}
+                      className={`w-full text-left px-5 py-3
+                        text-sm transition-colors cursor-pointer ${
+                          form.rol === rolItem
+                            ? "bg-[#D9A441] text-[#171A18] font-semibold"
+                            : "text-white hover:bg-[#4A554E]"
+                        }`}
+                    >
+                      {rolItem}
+                    </button>
+                  ))}
+
+                </div>
               )}
 
-              <div className="flex items-center gap-6">
-                <button
-                  type="button"
-                  onClick={() => router.back()}
-                  className="text-sm font-medium text-gray-200 hover:text-white transition-colors cursor-pointer"
-                >
-                  Cancelar
-                </button>
-
-                <button
-                  type="submit"
-                  className="bg-[#d9a441] hover:bg-[#e3b14f] text-white font-medium text-sm px-8 py-3 rounded-lg shadow-md transition-colors cursor-pointer"
-                >
-                  + Agregar
-                </button>
-              </div>
             </div>
+          </section>
+
+          {/* MENSAJE DE ERROR */}
+          {feedback && (
+            <p className="text-sm text-red-300 bg-red-500/10
+              border border-red-500/20 rounded-xl p-3">
+              {feedback}
+            </p>
+          )}
+
+          {/* BOTONES */}
+          <div className="flex flex-col-reverse sm:flex-row
+            justify-end items-center gap-3 pt-5
+            border-t border-white/10">
+
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="w-full sm:w-auto px-6 py-3 text-sm
+                font-medium text-gray-300 hover:text-white
+                hover:bg-white/5 rounded-xl transition-all cursor-pointer"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              className="w-full sm:w-auto px-7 py-3 text-sm
+                font-semibold text-[#171A18] bg-[#D9A441]
+                hover:bg-[#E3B14F] rounded-xl shadow-md
+                hover:shadow-lg transition-all cursor-pointer"
+            >
+              + Agregar usuario
+            </button>
+
           </div>
+
         </form>
-      </main>
+      </div>
     </div>
-  );
+  </div>
+);
+
 }

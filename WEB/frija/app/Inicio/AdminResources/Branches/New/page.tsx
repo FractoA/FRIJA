@@ -85,89 +85,111 @@ export default function NuevaSucursalPage() {
     { name: "telefono", label: "Teléfono", type: "tel" },
   ] as const;
 
-  return (
-    <div className="min-h-screen text-white flex flex-col font-sans">
-      <header className="w-full bg-[#f4f1ec] text-[#1f2420] px-8 py-3.5 border-b border-black/10 flex items-center justify-between">
+ 
+return (
+  <div className="fixed inset-0 z-50 flex items-center justify-center
+    bg-black/70 backdrop-blur-sm p-4">
+
+    {/* Ventana flotante */}
+    <div className="relative flex flex-col w-full max-w-3xl
+      max-h-[90vh] bg-[#29312D] text-white rounded-2xl
+      shadow-2xl border border-white/10 overflow-hidden">
+
+      {/* Encabezado */}
+      <div className="shrink-0 flex items-center justify-between
+        px-8 py-5 bg-[#3B443F] border-b border-white/10">
+
         <div className="flex items-center gap-3">
-          <span className="text-2xl font-light text-[#d9a441]">+</span>
-          <h1 className="text-lg font-medium tracking-tight">
-            Agregar Sucursal
-          </h1>
+          <div className="w-10 h-10 rounded-xl bg-[#D9A441]
+            flex items-center justify-center text-[#171A18] text-2xl">
+            +
+          </div>
+
+          <div>
+            <h1 className="text-xl font-semibold">
+              Agregar Sucursal
+            </h1>
+            <p className="text-xs text-gray-300 mt-1">
+              Registra una nueva sucursal de Frija Brewery
+            </p>
+          </div>
         </div>
 
-        <div className="text-right">
-          <p className="text-sm font-semibold">Admin_User</p>
-          <p className="text-xs text-gray-600">Administrador</p>
-        </div>
-      </header>
+        <button
+          type="button"
+          onClick={() => router.push("/Inicio/AdminResources/Branches")}
+          className="w-9 h-9 rounded-lg flex items-center
+            justify-center text-gray-300 hover:bg-white/10
+            hover:text-white transition-colors text-2xl cursor-pointer"
+        >
+          ×
+        </button>
+      </div>
 
-      <main className="flex-1 p-8 max-w-6xl mx-auto w-full flex flex-col">
-        <div className="mb-6">
-          <p className="text-sm italic text-gray-400">
-            <span
-              onClick={() => router.push("/Inicio")}
-              className="cursor-pointer hover:text-[#d9a441]"
-            >
-              Inicio
-            </span>
-            {" > "}
-            <span
-              onClick={() => router.push("/Inicio/AdminResources")}
-              className="cursor-pointer hover:text-[#d9a441]"
-            >
-              Administración
-            </span>
-            {" > "}
-            <span
-              onClick={() => router.push("/Inicio/AdminResources/Branches")}
-              className="cursor-pointer hover:text-[#d9a441]"
-            >
-              Sucursales
-            </span>
-            {" > Agregar"}
-          </p>
+      {/* Contenido desplazable */}
+      <div className="overflow-y-auto flex-1">
 
-          <h2 className="text-2xl font-bold tracking-tight mt-5">
-            Información de la sucursal
-          </h2>
+        <form onSubmit={manejarEnvio} className="p-8 space-y-7">
 
-          <p className="text-sm text-gray-400 mt-1">
-            Registra los datos de la nueva sucursal de Frija Brewery.
-          </p>
-        </div>
+          {/* INFORMACIÓN GENERAL */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Información general
+            </h2>
 
-        <form onSubmit={manejarEnvio} className="flex flex-col gap-10 mt-2">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-            {campos.map((campo) => (
-              <div key={campo.name}>
-                <label
-                  htmlFor={campo.name}
-                  className="block text-sm font-medium text-gray-200 mb-2"
-                >
-                  {campo.label}
-                  <span className="text-[#d9a441]"> *</span>
-                </label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-                <input
-                  id={campo.name}
-                  name={campo.name}
-                  type={campo.type}
-                  value={formulario[campo.name]}
-                  onChange={manejarCambio}
-                  placeholder={`Ingresa ${campo.label.toLowerCase()}`}
-                  className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors placeholder:text-gray-400"
-                  required
-                />
-              </div>
-            ))}
+              {campos.map((campo) => (
+                <div key={campo.name}>
 
-            <div className="md:col-span-2">
+                  <label
+                    htmlFor={campo.name}
+                    className="block text-sm font-medium
+                      text-gray-200 mb-2"
+                  >
+                    {campo.label}
+                    <span className="text-[#D9A441]"> *</span>
+                  </label>
+
+                  <input
+                    id={campo.name}
+                    name={campo.name}
+                    type={campo.type}
+                    value={formulario[campo.name]}
+                    onChange={manejarCambio}
+                    placeholder={`Ingresa ${campo.label.toLowerCase()}`}
+                    className="w-full bg-[#414944] text-white text-sm
+                      px-4 py-3 rounded-xl border border-white/10
+                      placeholder:text-gray-400 outline-none
+                      focus:border-[#D9A441] focus:ring-1
+                      focus:ring-[#D9A441]/30 transition-all"
+                    required
+                  />
+
+                </div>
+              ))}
+
+            </div>
+          </section>
+
+          <div className="border-t border-white/10" />
+
+          {/* UBICACIÓN */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Ubicación de la sucursal
+            </h2>
+
+            <div>
               <label
                 htmlFor="direccion"
-                className="block text-sm font-medium text-gray-200 mb-2"
+                className="block text-sm font-medium
+                  text-gray-200 mb-2"
               >
                 Dirección
-                <span className="text-[#d9a441]"> *</span>
+                <span className="text-[#D9A441]"> *</span>
               </label>
 
               <textarea
@@ -175,49 +197,94 @@ export default function NuevaSucursalPage() {
                 name="direccion"
                 value={formulario.direccion}
                 onChange={manejarCambio}
-                rows={3}
-                placeholder="Ingresa la dirección de la sucursal"
-                className="w-full bg-[#4c514d] text-white text-sm px-4 py-2.5 rounded-lg border border-transparent focus:border-[#d9a441] focus:outline-none transition-colors resize-none placeholder:text-gray-400"
+                rows={4}
+                placeholder="Ingresa la dirección completa de la sucursal"
+                className="w-full bg-[#414944] text-white text-sm
+                  px-4 py-3 rounded-xl border border-white/10
+                  placeholder:text-gray-400 outline-none
+                  focus:border-[#D9A441] focus:ring-1
+                  focus:ring-[#D9A441]/30 transition-all resize-none"
                 required
               />
             </div>
-          </div>
+          </section>
 
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-gray-200">
-              Estado inicial:
-            </span>
-            <span className="text-xs font-semibold text-green-400 bg-green-400/10 px-3 py-1.5 rounded-full">
-              Activa
-            </span>
-          </div>
+          <div className="border-t border-white/10" />
 
+          {/* ESTADO */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-4 uppercase tracking-widest">
+              Estado de la sucursal
+            </h2>
+
+            <div className="flex items-center justify-between
+              bg-[#414944] border border-white/10 rounded-xl px-5 py-4">
+
+              <div>
+                <p className="text-sm font-medium text-white">
+                  Estado inicial
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  La sucursal estará disponible al registrarse.
+                </p>
+              </div>
+
+              <span className="flex items-center gap-2 text-xs
+                font-semibold text-green-400 bg-green-400/10
+                px-4 py-2 rounded-full border border-green-400/20">
+
+                <span className="w-2 h-2 rounded-full bg-green-400" />
+                Activa
+              </span>
+
+            </div>
+          </section>
+
+          {/* MENSAJE DE ERROR */}
           {error && (
-            <p className="text-xs font-medium text-red-400" role="alert">
+            <p
+              className="text-sm text-red-300 bg-red-500/10
+                border border-red-500/20 rounded-xl p-3"
+              role="alert"
+            >
               {error}
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-4 pt-4 border-t border-gray-700">
+          {/* BOTONES */}
+          <div className="flex flex-col-reverse sm:flex-row
+            justify-end items-center gap-3 pt-5
+            border-t border-white/10">
+
             <button
               type="button"
               onClick={() =>
                 router.push("/Inicio/AdminResources/Branches")
               }
-              className="rounded-lg px-5 py-2.5 text-sm text-gray-300 hover:bg-[#39423b] transition-colors"
+              className="w-full sm:w-auto px-6 py-3 text-sm
+                font-medium text-gray-300 hover:text-white
+                hover:bg-white/5 rounded-xl transition-all cursor-pointer"
             >
               Cancelar
             </button>
 
             <button
               type="submit"
-              className="bg-[#d9a441] hover:bg-[#e3b14f] text-[#1f2420] font-medium text-sm px-8 py-3 rounded-lg shadow-md transition-colors"
+              className="w-full sm:w-auto px-7 py-3 text-sm
+                font-semibold text-[#171A18] bg-[#D9A441]
+                hover:bg-[#E3B14F] rounded-xl shadow-md
+                hover:shadow-lg transition-all cursor-pointer"
             >
               + Agregar Sucursal
             </button>
+
           </div>
+
         </form>
-      </main>
+      </div>
     </div>
-  );
+  </div>
+);
+
 }

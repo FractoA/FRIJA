@@ -53,7 +53,7 @@ export default async function VentasTotalesPage() {
           </Link>{" "}
           &gt;{" "}
           <Link
-            href="/Inicio/Admin_resources"
+            href="/Inicio/AdminResources"
             className="hover:text-[#d9a441] transition-colors"
           >
             Administración

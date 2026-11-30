@@ -107,7 +107,7 @@ export default async function Home() {
               <div className="grid grid-cols-4 gap-3">
                 {/* Botón Ver Reporte de Ventas ---------------------------> */}
                 <Link
-                    href="/Inicio/Admin_resources/Reports/OverallSales"
+                    href="/Inicio/AdminResources/Reports/OverallSales"
                     className="text-xs text-gray-300 group-hover:text-[#120f0d] font-medium transition-colors"
                   >
                 <div className="group bg-[#2a302b] border border-gray-800 p-3 rounded-lg flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#d9a441] hover:border-[#d9a441] transition-colors">

@@ -1,6 +1,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 export interface Producto {
@@ -68,9 +69,17 @@ export default function ProductsList({
               Productos
             </h1>
 
-            <p className="text-sm italic text-gray-400 mt-1">
-              Inicio &gt; Administración &gt; Productos
-            </p>
+            <div className="mb-8">
+          <p className="text-sm italic text-gray-400 mt-1">
+            <Link href="/Inicio" className="hover:text-[#d9a441] transition-colors">
+              Inicio
+            </Link>{" "}
+            <Link href="/Inicio/AdminResources" className="hover:text-[#d9a441] transition-colors">
+              &gt; Administración
+            </Link>{" "}
+            &gt; Productos
+          </p>
+        </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

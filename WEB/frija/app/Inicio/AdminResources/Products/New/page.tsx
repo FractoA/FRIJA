@@ -151,234 +151,367 @@ export default function NewProductPage() {
 
   const labelClass = "mb-2 block text-sm text-gray-300";
 
-  return (
-    <main className="min-h-screen p-8 text-white font-sans">
-      <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Agregar producto
-          </h1>
+ 
+return (
+  <div className="fixed inset-0 z-50 flex items-center justify-center
+    bg-black/70 backdrop-blur-sm p-4">
 
-          <p className="mt-1 text-sm italic text-gray-400">
-            <Link href="/Inicio" className="hover:text-[#d9a441]">
-              Inicio
-            </Link>{" "}
-            &gt;{" "}
-            <Link
-              href="/Inicio/AdminResources"
-              className="hover:text-[#d9a441]"
-            >
-              Administración
-            </Link>{" "}
-            &gt;{" "}
-            <Link
-              href="/Inicio/AdminResources/Products"
-              className="hover:text-[#d9a441]"
-            >
-              Productos
-            </Link>{" "}
-            &gt; Agregar producto
-          </p>
-        </div>
+    {/* Ventana flotante */}
+    <div className="relative flex flex-col w-full max-w-3xl
+      max-h-[90vh] bg-[#29312D] text-white rounded-2xl
+      shadow-2xl border border-white/10 overflow-hidden">
 
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-xl border border-gray-800 bg-[#2a302b] p-6 sm:p-8"
-        >
-          <div className="mb-7">
-            <h2 className="text-xl font-semibold">
-              Información del producto
-            </h2>
+      {/* Encabezado */}
+      <div className="shrink-0 flex items-center justify-between
+        px-8 py-5 bg-[#3B443F] border-b border-white/10">
 
-            <p className="mt-1 text-sm text-gray-400">
-              Ingresa los datos correspondientes al nuevo producto.
-            </p>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#D9A441]
+            flex items-center justify-center text-[#171A18] text-2xl">
+            +
           </div>
 
+          <div>
+            <h1 className="text-xl font-semibold">
+              Agregar Producto
+            </h1>
+            <p className="text-xs text-gray-300 mt-1">
+              Registra un nuevo producto en el catálogo
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => router.push("/Inicio/AdminResources/Products")}
+          className="w-9 h-9 rounded-lg flex items-center
+            justify-center text-gray-300 hover:bg-white/10
+            hover:text-white transition-colors text-2xl cursor-pointer"
+        >
+          ×
+        </button>
+      </div>
+
+      {/* Contenido desplazable */}
+      <div className="overflow-y-auto flex-1">
+
+        <form onSubmit={handleSubmit} className="p-8 space-y-7">
+
+          {/* INFORMACIÓN GENERAL */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Información general
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+              {/* Nombre */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Nombre del producto
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => updateField("name", e.target.value)}
+                  placeholder="Ej. Guinness Draught"
+                  maxLength={150}
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
+                  required
+                />
+              </div>
+
+              {/* Marca */}
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Marca
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <select
+                  value={form.brand_id}
+                  onChange={(e) => updateField("brand_id", e.target.value)}
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    outline-none focus:border-[#D9A441]
+                    focus:ring-1 focus:ring-[#D9A441]/30
+                    transition-all cursor-pointer"
+                  required
+                  disabled={catalogLoading || brands.length === 0}
+                >
+                  <option value="" className="bg-[#29312D]">
+                    {catalogLoading
+                      ? "Cargando marcas..."
+                      : "Seleccionar marca"}
+                  </option>
+
+                  {brands.map((brand) => (
+                    <option
+                      key={brand.id}
+                      value={brand.id}
+                      className="bg-[#29312D]"
+                    >
+                      {brand.nombre}
+                    </option>
+                  ))}
+                </select>
+
+                {!catalogLoading && brands.length === 0 && (
+                  <p className="mt-2 text-xs text-yellow-400">
+                    No hay marcas activas disponibles en el catálogo.
+                  </p>
+                )}
+              </div>
+
+              {/* Categoría */}
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Categoría
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <select
+                  value={form.category_id}
+                  onChange={(e) =>
+                    updateField("category_id", e.target.value)
+                  }
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    outline-none focus:border-[#D9A441]
+                    focus:ring-1 focus:ring-[#D9A441]/30
+                    transition-all cursor-pointer"
+                  required
+                  disabled={catalogLoading || categories.length === 0}
+                >
+                  <option value="" className="bg-[#29312D]">
+                    {catalogLoading
+                      ? "Cargando categorías..."
+                      : "Seleccionar categoría"}
+                  </option>
+
+                  {categories.map((category) => (
+                    <option
+                      key={category.id}
+                      value={category.id}
+                      className="bg-[#29312D]"
+                    >
+                      {category.nombre}
+                    </option>
+                  ))}
+                </select>
+
+                {!catalogLoading && categories.length === 0 && (
+                  <p className="mt-2 text-xs text-yellow-400">
+                    No hay categorías activas disponibles en el catálogo.
+                  </p>
+                )}
+              </div>
+
+            </div>
+          </section>
+
+          <div className="border-t border-white/10" />
+
+          {/* PRESENTACIÓN Y CONTENIDO */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Presentación y contenido
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+              {/* Presentación */}
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Presentación
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <input
+                  type="text"
+                  value={form.presentation}
+                  onChange={(e) =>
+                    updateField("presentation", e.target.value)
+                  }
+                  placeholder="Ej. Botella, Lata, Barril"
+                  maxLength={100}
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
+                  required
+                />
+              </div>
+
+              {/* Contenido */}
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Contenido (ml)
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={form.content_ml}
+                  onChange={(e) =>
+                    updateField("content_ml", e.target.value)
+                  }
+                  placeholder="Ej. 355"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
+                  required
+                />
+              </div>
+
+              {/* Graduación alcohólica */}
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Graduación alcohólica (%)
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value={form.alcohol_content}
+                  onChange={(e) =>
+                    updateField("alcohol_content", e.target.value)
+                  }
+                  placeholder="Ej. 4.2"
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    placeholder:text-gray-400 outline-none
+                    focus:border-[#D9A441] focus:ring-1
+                    focus:ring-[#D9A441]/30 transition-all"
+                  required
+                />
+              </div>
+
+            </div>
+          </section>
+
+          <div className="border-t border-white/10" />
+
+          {/* PRECIO Y ESTADO */}
+          <section>
+            <h2 className="text-xs font-semibold text-[#D9A441]
+              mb-5 uppercase tracking-widest">
+              Precio y disponibilidad
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+              {/* Precio */}
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Precio de venta (MXN)
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2
+                    -translate-y-1/2 text-gray-400 text-sm">
+                    $
+                  </span>
+
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={form.sale_price}
+                    onChange={(e) =>
+                      updateField("sale_price", e.target.value)
+                    }
+                    placeholder="45.00"
+                    className="w-full bg-[#414944] text-white text-sm
+                      pl-9 pr-4 py-3 rounded-xl border border-white/10
+                      placeholder:text-gray-400 outline-none
+                      focus:border-[#D9A441] focus:ring-1
+                      focus:ring-[#D9A441]/30 transition-all"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Estado */}
+              <div>
+                <label className="block text-sm font-medium
+                  text-gray-200 mb-2">
+                  Estado
+                  <span className="text-[#D9A441]"> *</span>
+                </label>
+
+                <select
+                  value={form.status}
+                  onChange={(e) => updateField("status", e.target.value)}
+                  className="w-full bg-[#414944] text-white text-sm
+                    px-4 py-3 rounded-xl border border-white/10
+                    outline-none focus:border-[#D9A441]
+                    focus:ring-1 focus:ring-[#D9A441]/30
+                    transition-all cursor-pointer"
+                >
+                  <option value="ACTIVE" className="bg-[#29312D]">
+                    Activo
+                  </option>
+                  <option value="INACTIVE" className="bg-[#29312D]">
+                    Inactivo
+                  </option>
+                  <option value="DISCONTINUED" className="bg-[#29312D]">
+                    Descontinuado
+                  </option>
+                </select>
+              </div>
+
+            </div>
+          </section>
+
+          {/* MENSAJE */}
           {message && (
             <div
-              className={`mb-6 rounded-lg border p-4 text-sm ${
+              className={`rounded-xl border p-4 text-sm ${
                 messageType === "error"
-                  ? "border-red-900/60 bg-red-950/30 text-red-300"
-                  : "border-yellow-700/50 bg-yellow-950/20 text-yellow-200"
+                  ? "border-red-500/20 bg-red-500/10 text-red-300"
+                  : "border-yellow-500/20 bg-yellow-500/10 text-yellow-200"
               }`}
             >
               {message}
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="md:col-span-2">
-              <label className={labelClass}>
-                Nombre del producto *
-              </label>
+          {/* BOTONES */}
+          <div className="flex flex-col-reverse sm:flex-row
+            justify-end items-center gap-3 pt-5
+            border-t border-white/10">
 
-              <input
-                type="text"
-                value={form.name}
-                onChange={(e) => updateField("name", e.target.value)}
-                placeholder="Ej. Guinness Draught"
-                maxLength={150}
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Marca *</label>
-
-              <select
-                value={form.brand_id}
-                onChange={(e) => updateField("brand_id", e.target.value)}
-                className={inputClass}
-                required
-                disabled={catalogLoading || brands.length === 0}
-              >
-                <option value="">
-                  {catalogLoading
-                    ? "Cargando marcas..."
-                    : "Seleccionar marca"}
-                </option>
-
-                {brands.map((brand) => (
-                  <option key={brand.id} value={brand.id}>
-                    {brand.nombre}
-                  </option>
-                ))}
-              </select>
-
-              {!catalogLoading && brands.length === 0 && (
-                <p className="mt-2 text-xs text-yellow-400">
-                  No hay marcas activas disponibles en el catálogo.
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className={labelClass}>Categoría *</label>
-
-              <select
-                value={form.category_id}
-                onChange={(e) =>
-                  updateField("category_id", e.target.value)
-                }
-                className={inputClass}
-                required
-                disabled={catalogLoading || categories.length === 0}
-              >
-                <option value="">
-                  {catalogLoading
-                    ? "Cargando categorías..."
-                    : "Seleccionar categoría"}
-                </option>
-
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.nombre}
-                  </option>
-                ))}
-              </select>
-
-              {!catalogLoading && categories.length === 0 && (
-                <p className="mt-2 text-xs text-yellow-400">
-                  No hay categorías activas disponibles en el catálogo.
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className={labelClass}>Presentación *</label>
-
-              <input
-                type="text"
-                value={form.presentation}
-                onChange={(e) =>
-                  updateField("presentation", e.target.value)
-                }
-                placeholder="Ej. Botella, Lata, Barril"
-                maxLength={100}
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>
-                Contenido (ml) *
-              </label>
-
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={form.content_ml}
-                onChange={(e) =>
-                  updateField("content_ml", e.target.value)
-                }
-                placeholder="Ej. 355"
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>
-                Graduación alcohólica (%) *
-              </label>
-
-              <input
-                type="number"
-                min="0"
-                max="100"
-                step="0.01"
-                value={form.alcohol_content}
-                onChange={(e) =>
-                  updateField("alcohol_content", e.target.value)
-                }
-                placeholder="Ej. 4.2"
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>
-                Precio de venta (MXN) *
-              </label>
-
-              <input
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={form.sale_price}
-                onChange={(e) =>
-                  updateField("sale_price", e.target.value)
-                }
-                placeholder="Ej. 45.00"
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Estado *</label>
-
-              <select
-                value={form.status}
-                onChange={(e) => updateField("status", e.target.value)}
-                className={inputClass}
-              >
-                <option value="ACTIVE">Activo</option>
-                <option value="INACTIVE">Inactivo</option>
-                <option value="DISCONTINUED">Descontinuado</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-col-reverse justify-end gap-3 border-t border-gray-700 pt-6 sm:flex-row">
             <Link
               href="/Inicio/AdminResources/Products"
-              className="rounded-lg px-5 py-2.5 text-center text-sm text-gray-300 transition-colors hover:bg-[#39423b]"
+              className="w-full sm:w-auto px-6 py-3 text-sm
+                font-medium text-gray-300 text-center
+                hover:text-white hover:bg-white/5
+                rounded-xl transition-all"
             >
               Cancelar
             </Link>
@@ -386,18 +519,26 @@ export default function NewProductPage() {
             <button
               type="submit"
               disabled={catalogLoading}
-              className="rounded-lg bg-[#d9a441] px-5 py-2.5 text-sm font-semibold text-[#1f2420] transition-colors hover:bg-[#e3b14f] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full sm:w-auto px-7 py-3 text-sm
+                font-semibold text-[#171A18] bg-[#D9A441]
+                hover:bg-[#E3B14F] rounded-xl shadow-md
+                hover:shadow-lg transition-all
+                disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Registrar producto
+              + Registrar producto
             </button>
+
           </div>
 
-          <p className="mt-5 text-xs text-gray-500">
+          <p className="text-xs text-gray-500">
             * Campos obligatorios. Los productos se guardan localmente
             en este navegador como datos de demostración.
           </p>
+
         </form>
       </div>
-    </main>
-  );
+    </div>
+  </div>
+);
+
 }
