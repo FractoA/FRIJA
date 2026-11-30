@@ -4,12 +4,13 @@
 import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-interface CatalogItem {
-  id: number | string;
-  nombre: string;
-  activo: boolean;
-}
+import {
+  CatalogItem,
+  getCatalog,
+  getNextProductId,
+  getProducts,
+  saveProducts,
+} from "../products_storage";
 
 interface ProductForm {
   name: string;
@@ -33,29 +34,6 @@ const initialForm: ProductForm = {
   status: "ACTIVE",
 };
 
-function loadCatalog(key: string): CatalogItem[] {
-  try {
-    const stored = localStorage.getItem(key);
-
-    if (!stored) return [];
-
-    const parsed = JSON.parse(stored);
-
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed.filter(
-      (item) =>
-        item &&
-        item.id !== undefined &&
-        typeof item.nombre === "string" &&
-        item.activo === true
-    );
-  } catch (error) {
-    console.error(`Error al cargar catálogo ${key}:`, error);
-    return [];
-  }
-}
-
 export default function NewProductPage() {
   const router = useRouter();
 
@@ -67,8 +45,8 @@ export default function NewProductPage() {
   const [messageType, setMessageType] = useState<"error" | "info">("error");
 
   useEffect(() => {
-    setBrands(loadCatalog("frija_marcas_demo"));
-    setCategories(loadCatalog("frija_categorias_demo"));
+    setBrands(getCatalog("frija_marcas_demo"));
+    setCategories(getCatalog("frija_categorias_demo"));
     setCatalogLoading(false);
   }, []);
 
@@ -104,13 +82,17 @@ export default function NewProductPage() {
     const alcohol = Number(form.alcohol_content);
     const price = Number(form.sale_price);
 
-    if (!Number.isFinite(content) || content <= 0) {
+    if (!Number.isInteger(content) || content <= 0) {
       setMessageType("error");
-      setMessage("El contenido debe ser un número mayor que cero.");
+      setMessage("El contenido debe ser un número entero mayor que cero.");
       return;
     }
 
-    if (!Number.isFinite(alcohol) || alcohol < 0 || alcohol > 100) {
+    if (
+      !Number.isFinite(alcohol) ||
+      alcohol < 0 ||
+      alcohol > 100
+    ) {
       setMessageType("error");
       setMessage("La graduación alcohólica debe estar entre 0 y 100.");
       return;
@@ -122,10 +104,46 @@ export default function NewProductPage() {
       return;
     }
 
-    setMessageType("info");
-    setMessage(
-      "El formulario es válido, pero todavía no se ha enviado. La conexión de registro con la API está pendiente."
+    const selectedBrand = brands.find(
+      (brand) => String(brand.id) === form.brand_id
     );
+
+    const selectedCategory = categories.find(
+      (category) => String(category.id) === form.category_id
+    );
+
+    if (!selectedBrand || !selectedCategory) {
+      setMessageType("error");
+      setMessage("Selecciona una marca y una categoría válidas.");
+      return;
+    }
+
+    try {
+      const currentProducts = getProducts();
+
+      const newProduct = {
+        product_id: getNextProductId(currentProducts),
+        name: form.name.trim(),
+        brand: selectedBrand.nombre,
+        category: selectedCategory.nombre,
+        presentation: form.presentation.trim(),
+        content_ml: content,
+        alcohol_content: alcohol,
+        sale_price: price,
+        status: form.status,
+        brand_id: Number(form.brand_id),
+        category_id: Number(form.category_id),
+      };
+
+      saveProducts([...currentProducts, newProduct]);
+
+      router.push("/Inicio/AdminResources/Products");
+    } catch {
+      setMessageType("error");
+      setMessage(
+        "No fue posible guardar el producto en el almacenamiento local."
+      );
+    }
   };
 
   const inputClass =
@@ -367,15 +385,16 @@ export default function NewProductPage() {
 
             <button
               type="submit"
-              className="rounded-lg bg-[#d9a441] px-5 py-2.5 text-sm font-semibold text-[#1f2420] transition-colors hover:bg-[#e3b14f]"
+              disabled={catalogLoading}
+              className="rounded-lg bg-[#d9a441] px-5 py-2.5 text-sm font-semibold text-[#1f2420] transition-colors hover:bg-[#e3b14f] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Validar producto
+              Registrar producto
             </button>
           </div>
 
           <p className="mt-5 text-xs text-gray-500">
-            * Campos obligatorios. La conexión para guardar productos
-            en la base de datos todavía está pendiente.
+            * Campos obligatorios. Los productos se guardan localmente
+            en este navegador como datos de demostración.
           </p>
         </form>
       </div>

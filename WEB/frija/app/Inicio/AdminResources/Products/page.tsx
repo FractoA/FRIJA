@@ -2,46 +2,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import ProductsList, { Producto } from "./products_list";
+import ProductsList from "./products_list";
+import { getProducts, Producto } from "./products_storage";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  const loadProducts = useCallback(async () => {
+  const loadProducts = useCallback(() => {
     setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch("/api/products", {
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        throw new Error("No fue posible obtener los productos.");
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data.products)) {
-        throw new Error(
-          "La respuesta de la API no tiene el formato esperado."
-        );
-      }
-
-      setProducts(data.products);
-    } catch (err) {
-      setProducts([]);
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Error al cargar productos."
-      );
-    } finally {
-      setLoading(false);
-    }
+    setProducts(getProducts());
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -52,7 +23,7 @@ export default function ProductsPage() {
     <ProductsList
       products={products}
       loading={loading}
-      error={error}
+      error=""
       onRetry={loadProducts}
     />
   );
