@@ -281,14 +281,14 @@ export default function MarcasCategoriasVista({
 
             <p className="text-sm italic text-gray-400 mt-1">
               <Link
-                href="/Inicio"
+                href="/MainAdmin"
                 className="hover:text-[#d9a441] transition-colors"
               >
                 Inicio
               </Link>
               {" > "}
               <Link
-                href="/Inicio/AdminResources"
+                href="/MainAdmin/AdminResources"
                 className="hover:text-[#d9a441] transition-colors"
               >
                 Administración

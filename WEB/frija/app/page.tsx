@@ -39,7 +39,7 @@ export default function Home() {
       // Guardar los datos básicos del usuario para esta versión de prueba.
       localStorage.setItem("frija_user", JSON.stringify(data.user));
 
-      router.push("/Inicio");
+      router.push("/MainAdmin");
 
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
@@ -136,9 +136,9 @@ export default function Home() {
                 Para restaurar el login real: type="submit" y quita el onClick. */}
             <button
               type="button"
-              onClick={() => router.push("/Inicio")}
+              onClick={() => router.push("/MainAdmin")}
               disabled={loading}
-              className="mt-3 border border-white/15 bg-black text-white enabled:hover:border-[#d9a441] enabled:hover:bg-[#d9a441] enabled:hover:text-neutral-900 disabled:opacity-50 font-medium py-3 rounded-full transition-all shadow-md text-sm cursor-pointer disabled:cursor-not-allowed"
+              className="mt-3 border border-white/15 bsg-black text-white enabled:hover:border-[#d9a441] enabled:hover:bg-[#d9a441] enabled:hover:text-neutral-900 disabled:opacity-50 font-medium py-3 rounded-full transition-all shadow-md text-sm cursor-pointer disabled:cursor-not-allowed"
             >
               {loading ? "Verificando..." : "Iniciar sesión"}
             </button>

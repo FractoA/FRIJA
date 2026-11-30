@@ -167,12 +167,12 @@ export default function TablaSucursales() {
             </h1>
 
             <p className="text-sm italic text-gray-400 mt-1">
-              <Link href="/Inicio" className="hover:text-[#d9a441]">
+              <Link href="/MainAdmin" className="hover:text-[#d9a441]">
                 Inicio
               </Link>
               {" > "}
               <Link
-                href="/Inicio/AdminResources"
+                href="/MainAdmin/AdminResources"
                 className="hover:text-[#d9a441]"
               >
                 Administración
@@ -191,7 +191,7 @@ export default function TablaSucursales() {
             />
 
             <Link
-              href="/Inicio/AdminResources/Branches/New"
+              href="/MainAdmin/AdminResources/Branches/New"
               className="bg-[#39423b] hover:bg-[#d9a441] text-gray-200 hover:text-[#120f0d] border border-gray-700 hover:border-[#d9a441] text-sm font-medium px-4 py-2 rounded-md transition-colors"
             >
               + Agregar Sucursal

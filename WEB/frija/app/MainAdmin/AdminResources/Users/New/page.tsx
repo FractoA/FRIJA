@@ -103,7 +103,7 @@ export default function AgregarUsuarioPage() {
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(usuarios));
 
-      router.push("/Inicio/AdminResources/Users");
+      router.push("/MainAdmin/AdminResources/Users");
     } catch (error) {
       console.error("Error al registrar usuario:", error);
       setFeedback("No fue posible guardar el usuario en este navegador.");

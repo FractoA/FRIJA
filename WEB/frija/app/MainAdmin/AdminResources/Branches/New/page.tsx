@@ -73,7 +73,7 @@ export default function NuevaSucursalPage() {
         JSON.stringify([...sucursales, nuevaSucursal])
       );
 
-      router.push("/Inicio/AdminResources/Branches");
+      router.push("/MainAdmin/AdminResources/Branches");
     } catch {
       setError("No fue posible guardar la sucursal en este navegador.");
     }
@@ -117,7 +117,7 @@ return (
 
         <button
           type="button"
-          onClick={() => router.push("/Inicio/AdminResources/Branches")}
+          onClick={() => router.push("/MainAdmin/AdminResources/Branches")}
           className="w-9 h-9 rounded-lg flex items-center
             justify-center text-gray-300 hover:bg-white/10
             hover:text-white transition-colors text-2xl cursor-pointer"
@@ -260,7 +260,7 @@ return (
             <button
               type="button"
               onClick={() =>
-                router.push("/Inicio/AdminResources/Branches")
+                router.push("/MainAdmin/AdminResources/Branches")
               }
               className="w-full sm:w-auto px-6 py-3 text-sm
                 font-medium text-gray-300 hover:text-white

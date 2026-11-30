@@ -28,7 +28,7 @@ export default function ReportesLayout({
   const pathname = usePathname();
   const [desplegado, setDesplegado] = useState(true);
 
-  const basePath = "/Inicio/AdminResources/Reports";
+  const basePath = "/MainAdmin/AdminResources/Reports";
 
   const esTotales = pathname.startsWith(
     `${basePath}/OverallSales`

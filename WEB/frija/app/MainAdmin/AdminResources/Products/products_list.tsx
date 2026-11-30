@@ -71,10 +71,10 @@ export default function ProductsList({
 
             <div className="mb-8">
           <p className="text-sm italic text-gray-400 mt-1">
-            <Link href="/Inicio" className="hover:text-[#d9a441] transition-colors">
+            <Link href="/MainAdmin" className="hover:text-[#d9a441] transition-colors">
               Inicio
             </Link>{" "}
-            <Link href="/Inicio/AdminResources" className="hover:text-[#d9a441] transition-colors">
+            <Link href="/MainAdmin/AdminResources" className="hover:text-[#d9a441] transition-colors">
               &gt; Administración
             </Link>{" "}
             &gt; Productos
@@ -92,7 +92,7 @@ export default function ProductsList({
             />
 
             <a
-              href="/Inicio/AdminResources/Products/New"
+              href="/MainAdmin/AdminResources/Products/New"
               className="bg-[#39423b] hover:bg-[#d9a441] text-gray-200 hover:text-[#120f0d] border border-gray-700 text-sm font-medium px-4 py-2 rounded-md transition-colors"
             >
               + Agregar Producto

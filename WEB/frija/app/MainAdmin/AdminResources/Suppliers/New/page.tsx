@@ -81,7 +81,7 @@ export default function NuevoProveedorPage() {
         JSON.stringify([...proveedores, nuevoProveedor])
       );
 
-      router.push("/Inicio/AdminResources/Suppliers");
+      router.push("/MainAdmin/AdminResources/Suppliers");
     } catch {
       setError("No fue posible guardar el proveedor en este navegador.");
     }
@@ -126,7 +126,7 @@ return (
 
         <button
           type="button"
-          onClick={() => router.push("/Inicio/AdminResources/Suppliers")}
+          onClick={() => router.push("/MainAdmin/AdminResources/Suppliers")}
           className="w-9 h-9 rounded-lg flex items-center
             justify-center text-gray-300 hover:bg-white/10
             hover:text-white transition-colors text-2xl cursor-pointer"
@@ -237,7 +237,7 @@ return (
             <button
               type="button"
               onClick={() =>
-                router.push("/Inicio/AdminResources/Suppliers")
+                router.push("/MainAdmin/AdminResources/Suppliers")
               }
               className="w-full sm:w-auto px-6 py-3 text-sm
                 font-medium text-gray-300 hover:text-white

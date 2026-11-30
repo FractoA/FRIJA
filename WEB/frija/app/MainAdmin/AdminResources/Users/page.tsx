@@ -88,11 +88,11 @@ export default function TablaUsuarios() {
             <h1 className="text-3xl font-bold tracking-tight">Usuarios</h1>
 
             <p className="text-sm italic text-gray-400 mt-1">
-              <Link href="/Inicio" className="hover:text-[#d9a441]">
+              <Link href="/MainAdmin" className="hover:text-[#d9a441]">
                 Inicio
               </Link>{" "}
               &gt;{" "}
-              <Link href="/Inicio/AdminResources" className="hover:text-[#d9a441]">
+              <Link href="/MainAdmin/AdminResources" className="hover:text-[#d9a441]">
                 Administración
               </Link>{" "}
               &gt; Usuarios
@@ -109,7 +109,7 @@ export default function TablaUsuarios() {
             />
 
             <Link
-              href="/Inicio/AdminResources/Users/New"
+              href="/MainAdmin/AdminResources/Users/New"
               className="bg-[#39423b] hover:bg-[#d9a441] text-gray-200 hover:text-[#120f0d] border border-gray-700 text-sm font-medium px-4 py-2 rounded-md transition-colors"
             >
               + Agregar Usuario
