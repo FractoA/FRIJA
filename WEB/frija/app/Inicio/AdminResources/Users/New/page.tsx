@@ -1,8 +1,10 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { crearUsuarioEnBD, NuevoUsuarioPayload } from "./actions";
+
+const STORAGE_KEY = "frija_usuarios_demo";
 
 const ROLES_DISPONIBLES = [
   "Administrador",
@@ -15,7 +17,7 @@ const ROLES_DISPONIBLES = [
 export default function AgregarUsuarioPage() {
   const router = useRouter();
 
-  const [form, setForm] = useState<NuevoUsuarioPayload>({
+  const [form, setForm] = useState({
     nombre: "",
     apellidoPaterno: "",
     apellidoMaterno: "",
@@ -26,15 +28,9 @@ export default function AgregarUsuarioPage() {
   });
 
   const [rolAbierto, setRolAbierto] = useState(false);
-  const [enviando, setEnviando] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    tipo: "error" | "exito";
-    texto: string;
-  } | null>(null);
-
+  const [feedback, setFeedback] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Cierra el menú desplegable de Rol si se hace clic fuera
   useEffect(() => {
     function manejarClicFuera(e: MouseEvent) {
       if (
@@ -44,37 +40,78 @@ export default function AgregarUsuarioPage() {
         setRolAbierto(false);
       }
     }
+
     document.addEventListener("mousedown", manejarClicFuera);
     return () => document.removeEventListener("mousedown", manejarClicFuera);
   }, []);
 
-  const handleChange = (campo: keyof NuevoUsuarioPayload, valor: string) => {
+  const handleChange = (campo: keyof typeof form, valor: string) => {
     setForm((prev) => ({ ...prev, [campo]: valor }));
-    if (feedback) setFeedback(null);
+    setFeedback("");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setEnviando(true);
-    setFeedback(null);
+    setFeedback("");
 
-    const respuesta = await crearUsuarioEnBD(form);
-
-    setEnviando(false);
-
-    if (!respuesta.ok) {
-      setFeedback({ tipo: "error", texto: respuesta.mensaje });
+    if (
+      !form.nombre.trim() ||
+      !form.apellidoPaterno.trim() ||
+      !form.correo.trim() ||
+      !form.rol
+    ) {
+      setFeedback("Completa todos los campos obligatorios.");
       return;
     }
 
-    setFeedback({ tipo: "exito", texto: respuesta.mensaje });
-    // Cuando ya tengas BD real, puedes redirigir de vuelta a la lista:
-    // router.push("/Inicio/Admin_resources/users");
+    try {
+      const registros = localStorage.getItem(STORAGE_KEY);
+      const usuarios = registros ? JSON.parse(registros) : [];
+
+      if (!Array.isArray(usuarios)) {
+        throw new Error("Formato de usuarios no válido.");
+      }
+
+      const correoExiste = usuarios.some(
+        (usuario: { correo?: string }) =>
+          usuario.correo?.toLowerCase() === form.correo.trim().toLowerCase()
+      );
+
+      if (correoExiste) {
+        setFeedback("Ya existe un usuario registrado con ese correo.");
+        return;
+      }
+
+      const nombreCompleto = [
+        form.nombre.trim(),
+        form.apellidoPaterno.trim(),
+        form.apellidoMaterno.trim(),
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const nuevoUsuario = {
+        id: Date.now(),
+        nombre: nombreCompleto,
+        rol: form.rol,
+        activo: true,
+        correo: form.correo.trim(),
+        telefono: form.telefono.trim(),
+      };
+
+      usuarios.push(nuevoUsuario);
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(usuarios));
+
+      router.push("/Inicio/AdminResources/Users");
+    } catch (error) {
+      console.error("Error al registrar usuario:", error);
+      setFeedback("No fue posible guardar el usuario en este navegador.");
+    }
   };
 
   return (
     <div className="min-h-screen text-white flex flex-col font-sans">
-      {/* BARRA SUPERIOR CLARA DE LA VISTA */}
       <div className="w-full bg-[#f4f1ec] text-[#1f2420] px-8 py-3.5 border-b border-black/10 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="text-xl font-normal leading-none">+</span>
@@ -89,12 +126,9 @@ export default function AgregarUsuarioPage() {
         </div>
       </div>
 
-      {/* FORMULARIO PRINCIPAL */}
       <main className="flex-1 p-8 max-w-6xl mx-auto w-full flex flex-col justify-between">
         <form onSubmit={handleSubmit} className="flex flex-col gap-10 mt-2">
-          {/* BLOQUE 1: Nombre, Apellido Materno, Apellido Paterno */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-            {/* Columna Izquierda */}
             <div className="flex flex-col gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-200 mb-2">
@@ -125,7 +159,6 @@ export default function AgregarUsuarioPage() {
               </div>
             </div>
 
-            {/* Columna Derecha */}
             <div>
               <label className="block text-sm font-medium text-gray-200 mb-2">
                 Apellido Materno
@@ -141,9 +174,7 @@ export default function AgregarUsuarioPage() {
             </div>
           </div>
 
-          {/* BLOQUE 2: Correo, Contraseña, Teléfono */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-            {/* Columna Izquierda */}
             <div className="flex flex-col gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-200 mb-2">
@@ -160,7 +191,7 @@ export default function AgregarUsuarioPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-200 mb-2">
-                  Telefono
+                  Teléfono
                 </label>
                 <input
                   type="tel"
@@ -171,7 +202,6 @@ export default function AgregarUsuarioPage() {
               </div>
             </div>
 
-            {/* Columna Derecha */}
             <div>
               <label className="block text-sm font-medium text-gray-200 mb-2">
                 Contraseña
@@ -185,7 +215,6 @@ export default function AgregarUsuarioPage() {
             </div>
           </div>
 
-          {/* BLOQUE 3: Rol (Dropdown personalizado amarillo) + Botones inferiores */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="w-full md:w-1/2 md:pr-8" ref={dropdownRef}>
               <label className="block text-sm font-medium text-gray-200 mb-2">
@@ -225,17 +254,10 @@ export default function AgregarUsuarioPage() {
               </div>
             </div>
 
-            {/* MENSAJE DE ESTADO Y BOTONES CANCELAR / + AGREGAR */}
             <div className="flex flex-col items-end gap-3">
               {feedback && (
-                <p
-                  className={`text-xs font-medium ${
-                    feedback.tipo === "error"
-                      ? "text-red-400"
-                      : "text-[#d9a441]"
-                  }`}
-                >
-                  {feedback.texto}
+                <p className="text-xs font-medium text-red-400">
+                  {feedback}
                 </p>
               )}
 
@@ -250,10 +272,9 @@ export default function AgregarUsuarioPage() {
 
                 <button
                   type="submit"
-                  disabled={enviando}
-                  className="bg-[#d9a441] hover:bg-[#e3b14f] disabled:opacity-60 text-white font-medium text-sm px-8 py-3 rounded-lg shadow-md transition-colors cursor-pointer"
+                  className="bg-[#d9a441] hover:bg-[#e3b14f] text-white font-medium text-sm px-8 py-3 rounded-lg shadow-md transition-colors cursor-pointer"
                 >
-                  {enviando ? "Guardando..." : "+ Agregar"}
+                  + Agregar
                 </button>
               </div>
             </div>
