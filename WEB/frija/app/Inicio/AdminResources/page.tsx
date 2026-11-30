@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 
 interface TarjetaRecurso {
@@ -38,7 +39,7 @@ const recursosPrincipales: TarjetaRecurso[] = [
     id: "productos",
     titulo: "Productos",
     icono: "📦",
-    href: "/administracion/productos",
+    href: "/Inicio/AdminResources/Products",
   },
 ];
 
