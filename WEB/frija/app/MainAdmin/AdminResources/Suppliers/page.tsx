@@ -1,35 +1,87 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ProveedorBloque, { Proveedor } from "./suppliers_list";
+import { API_URL, authHeaders, clearSession, getToken } from "@/lib/auth";
 
-const STORAGE_KEY = "frija_proveedores_demo";
+// Estructura que devuelve GET /suppliers
+interface ProveedorAPI {
+  supplier_id: number;
+  company_name: string;
+  contact: string | null;
+  phone: string | null;
+  email: string | null;
+  country: string;
+  status: string;
+}
 
 export default function TablaProveedores() {
+  const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
   const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
   const [proveedorEditar, setProveedorEditar] = useState<Proveedor | null>(null);
   const [proveedorEliminar, setProveedorEliminar] = useState<Proveedor | null>(null);
   const [mensaje, setMensaje] = useState("");
 
+  // Obtener proveedores desde el backend
   useEffect(() => {
-    try {
-      const registros = localStorage.getItem(STORAGE_KEY);
-
-      if (registros) {
-        const datos = JSON.parse(registros);
-        if (Array.isArray(datos)) setProveedores(datos);
-      }
-    } catch (error) {
-      console.error("Error al cargar proveedores:", error);
-      setProveedores([]);
-    } finally {
-      setCargando(false);
+    const token = getToken();
+    if (!token) {
+      router.replace("/");
+      return;
     }
-  }, []);
+
+    const controller = new AbortController();
+
+    fetch(`${API_URL}/suppliers`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (respuesta) => {
+        if (respuesta.status === 401) {
+          clearSession();
+          router.replace("/");
+          return;
+        }
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !Array.isArray(resultado.data)) {
+          throw new Error(
+            resultado.error || "No se pudieron obtener los proveedores."
+          );
+        }
+
+        // Adaptar los datos del backend al formato del frontend
+        setProveedores(
+          (resultado.data as ProveedorAPI[]).map((p) => ({
+            id: p.supplier_id,
+            nombre: p.company_name,
+            contacto: p.contact ?? "",
+            correo: p.email ?? "",
+            telefono: p.phone ?? "",
+            direccion: "", // el backend aún no devuelve dirección
+            activo: p.status === "ACTIVE",
+          }))
+        );
+      })
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Ocurrió un error al cargar los proveedores."
+        );
+      })
+      .finally(() => setCargando(false));
+
+    return () => controller.abort();
+  }, [router]);
 
   const proveedoresFiltrados = proveedores.filter((proveedor) =>
     [
@@ -43,43 +95,31 @@ export default function TablaProveedores() {
     )
   );
 
+  // NOTA: por ahora los cambios solo se aplican en pantalla (estado local).
+  // Aún no se envían a la base de datos.
   const guardarCambios = () => {
     if (!proveedorEditar || !proveedorEditar.nombre.trim() || !proveedorEditar.correo.trim()) {
       setMensaje("El nombre y el correo son obligatorios.");
       return;
     }
 
-    const actualizados = proveedores.map((proveedor) =>
-      proveedor.id === proveedorEditar.id ? proveedorEditar : proveedor
+    setProveedores(
+      proveedores.map((proveedor) =>
+        proveedor.id === proveedorEditar.id ? proveedorEditar : proveedor
+      )
     );
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(actualizados));
-      setProveedores(actualizados);
-      setProveedorEditar(null);
-      setMensaje("Proveedor actualizado correctamente.");
-    } catch (error) {
-      console.error("Error al actualizar proveedor:", error);
-      setMensaje("No fue posible guardar los cambios.");
-    }
+    setProveedorEditar(null);
+    setMensaje("Proveedor actualizado (solo en pantalla, no se guardó en la base).");
   };
 
   const eliminarProveedor = () => {
     if (!proveedorEliminar) return;
 
-    const actualizados = proveedores.filter(
-      (proveedor) => proveedor.id !== proveedorEliminar.id
+    setProveedores(
+      proveedores.filter((proveedor) => proveedor.id !== proveedorEliminar.id)
     );
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(actualizados));
-      setProveedores(actualizados);
-      setProveedorEliminar(null);
-      setMensaje("Proveedor eliminado correctamente.");
-    } catch (error) {
-      console.error("Error al eliminar proveedor:", error);
-      setMensaje("No fue posible eliminar el proveedor.");
-    }
+    setProveedorEliminar(null);
+    setMensaje("Proveedor eliminado (solo en pantalla, no se eliminó de la base).");
   };
 
   return (
@@ -90,12 +130,12 @@ export default function TablaProveedores() {
             <h1 className="text-3xl font-bold tracking-tight">Proveedores</h1>
 
             <p className="text-sm italic text-gray-400 mt-1">
-              <Link href="/MainAdmin" className="hover:text-[#d9a441]">
+              <Link href="/Inicio" className="hover:text-[#d9a441]">
                 Inicio
               </Link>{" "}
               &gt;{" "}
               <Link
-                href="/MainAdmin/AdminResources"
+                href="/Inicio/AdminResources"
                 className="hover:text-[#d9a441]"
               >
                 Administración
@@ -114,7 +154,7 @@ export default function TablaProveedores() {
             />
 
             <Link
-              href="/MainAdmin/AdminResources/Suppliers/New"
+              href="/Inicio/AdminResources/Suppliers/New"
               className="bg-[#39423b] hover:bg-[#d9a441] text-gray-200 hover:text-[#120f0d] border border-gray-700 text-sm font-medium px-4 py-2 rounded-md transition-colors"
             >
               + Agregar Proveedor
@@ -122,9 +162,7 @@ export default function TablaProveedores() {
           </div>
         </div>
 
-        {mensaje && (
-          <p className="mb-4 text-sm text-[#d9a441]">{mensaje}</p>
-        )}
+        {mensaje && <p className="mb-4 text-sm text-[#d9a441]">{mensaje}</p>}
 
         <div className="bg-[#2a302b] rounded-xl border border-gray-800 overflow-hidden">
           <div className="overflow-x-auto">
@@ -147,12 +185,22 @@ export default function TablaProveedores() {
                       Cargando proveedores...
                     </td>
                   </tr>
+                ) : error ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 px-6 text-center text-sm text-red-400">
+                      {error}
+                    </td>
+                  </tr>
+                ) : proveedores.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 px-6 text-center text-sm text-gray-400">
+                      No hay proveedores registrados en la base de datos.
+                    </td>
+                  </tr>
                 ) : proveedoresFiltrados.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 px-6 text-center text-sm text-gray-400">
-                      {busqueda
-                        ? `No se encontraron proveedores con "${busqueda}".`
-                        : "No hay proveedores registrados."}
+                      No se encontraron proveedores con &quot;{busqueda}&quot;.
                     </td>
                   </tr>
                 ) : (
