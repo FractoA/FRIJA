@@ -1,16 +1,35 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import SucursalesBloque, { Sucursales } from "./branches_list";
+import { API_URL, authHeaders, clearSession, getToken } from "@/lib/auth";
 
-const CLAVE = "frija_sucursales_demo";
+// Estructura que devuelve GET /branches
+interface SucursalAPI {
+  branch_id: number;
+  name: string;
+  city: string;
+  address: string;
+  phone: string | null;
+  status: string;
+}
+
+// AJUSTAR: valores de "status" que usa tu base de datos.
+const STATUS_ACTIVO = "active";
+const STATUS_INACTIVO = "inactive";
+
+const esActivo = (status: string) =>
+  ["active", "activo", "1", "true"].includes(status.trim().toLowerCase());
 
 export default function TablaSucursales() {
+  const router = useRouter();
+
   const [sucursales, setSucursales] = useState<Sucursales[]>([]);
   const [busqueda, setBusqueda] = useState("");
   const [cargando, setCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState("");
 
   const [sucursalEditar, setSucursalEditar] =
     useState<Sucursales | null>(null);
@@ -19,43 +38,95 @@ export default function TablaSucursales() {
     useState<number | string | null>(null);
 
   const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
 
-  // Cargar registros
+  // Cargar registros desde la API
   useEffect(() => {
-    try {
-      const guardadas = JSON.parse(
-        localStorage.getItem(CLAVE) || "[]"
-      );
-
-      const normalizadas: Sucursales[] = guardadas.map(
-        (s: Partial<Sucursales>) => ({
-          id: s.id ?? Date.now(),
-          nombre: s.nombre ?? "",
-          ciudad: s.ciudad ?? s.rol ?? "",
-          direccion: s.direccion ?? "",
-          telefono: s.telefono ?? "",
-          rol: s.ciudad ?? s.rol ?? "",
-          activo: s.activo ?? true,
-        })
-      );
-
-      setSucursales(normalizadas);
-    } catch {
-      setSucursales([]);
-    } finally {
-      setCargando(false);
+    const token = getToken();
+    if (!token) {
+      router.replace("/");
+      return;
     }
-  }, []);
 
-  // Guardar registros
-  const guardarSucursales = (lista: Sucursales[]) => {
-    try {
-      localStorage.setItem(CLAVE, JSON.stringify(lista));
-      setSucursales(lista);
-      return true;
-    } catch {
-      setError("No fue posible guardar los cambios.");
-      return false;
+    const controller = new AbortController();
+
+    fetch(`${API_URL}/branches`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (respuesta) => {
+        if (respuesta.status === 401) {
+          clearSession();
+          router.replace("/");
+          return;
+        }
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !Array.isArray(resultado.data)) {
+          throw new Error(
+            resultado.error || "No se pudieron obtener las sucursales."
+          );
+        }
+
+        setSucursales(
+          (resultado.data as SucursalAPI[]).map((s) => ({
+            id: s.branch_id,
+            nombre: s.name,
+            ciudad: s.city,
+            direccion: s.address,
+            telefono: s.phone ?? "",
+            rol: s.city,
+            activo: esActivo(s.status),
+          }))
+        );
+      })
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setErrorCarga(
+          err instanceof Error
+            ? err.message
+            : "Ocurrió un error al cargar las sucursales."
+        );
+      })
+      .finally(() => setCargando(false));
+
+    return () => controller.abort();
+  }, [router]);
+
+  // Petición autenticada para modificar / eliminar
+  const peticion = async (
+    ruta: string,
+    method: "PUT" | "DELETE",
+    body?: unknown
+  ) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/");
+      throw new Error("Sesión expirada.");
+    }
+
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+      method,
+      headers: {
+        ...authHeaders(token),
+        ...(body ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+    if (respuesta.status === 401) {
+      clearSession();
+      router.replace("/");
+      throw new Error("Sesión expirada.");
+    }
+
+    if (!respuesta.ok) {
+      const resultado = await respuesta.json().catch(() => ({}));
+      throw new Error(
+        resultado.error || "No fue posible guardar los cambios."
+      );
     }
   };
 
@@ -63,12 +134,9 @@ export default function TablaSucursales() {
   const termino = busqueda.trim().toLowerCase();
 
   const sucursalesFiltradas = sucursales.filter((s) =>
-    [
-      s.nombre,
-      s.ciudad,
-      s.direccion,
-      s.telefono,
-    ].some((valor) => valor.toLowerCase().includes(termino))
+    [s.nombre, s.ciudad, s.direccion, s.telefono].some((valor) =>
+      valor.toLowerCase().includes(termino)
+    )
   );
 
   // Abrir edición
@@ -84,7 +152,7 @@ export default function TablaSucursales() {
   };
 
   // Actualizar sucursal
-  const manejarEdicion = (e: React.FormEvent<HTMLFormElement>) => {
+  const manejarEdicion = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -112,21 +180,41 @@ export default function TablaSucursales() {
       return;
     }
 
-    const actualizadas = sucursales.map((s) =>
-      String(s.id) === String(sucursalEditar.id)
-        ? {
-            ...sucursalEditar,
-            nombre,
-            ciudad,
-            direccion,
-            telefono,
-            rol: ciudad,
-          }
-        : s
-    );
+    setGuardando(true);
 
-    if (guardarSucursales(actualizadas)) {
+    try {
+      await peticion(`/branches/${sucursalEditar.id}`, "PUT", {
+        name: nombre,
+        city: ciudad,
+        address: direccion,
+        phone: telefono,
+        status: sucursalEditar.activo ? STATUS_ACTIVO : STATUS_INACTIVO,
+      });
+
+      setSucursales((actuales) =>
+        actuales.map((s) =>
+          String(s.id) === String(sucursalEditar.id)
+            ? {
+                ...sucursalEditar,
+                nombre,
+                ciudad,
+                direccion,
+                telefono,
+                rol: ciudad,
+              }
+            : s
+        )
+      );
+
       setSucursalEditar(null);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No fue posible guardar los cambios."
+      );
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -143,15 +231,27 @@ export default function TablaSucursales() {
   };
 
   // Eliminar sucursal
-  const confirmarEliminacion = () => {
+  const confirmarEliminacion = async () => {
     if (sucursalEliminar === null) return;
 
-    const actualizadas = sucursales.filter(
-      (s) => String(s.id) !== String(sucursalEliminar)
-    );
+    setGuardando(true);
+    setError("");
 
-    if (guardarSucursales(actualizadas)) {
+    try {
+      await peticion(`/branches/${sucursalEliminar}`, "DELETE");
+
+      setSucursales((actuales) =>
+        actuales.filter((s) => String(s.id) !== String(sucursalEliminar))
+      );
       setSucursalEliminar(null);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No fue posible eliminar la sucursal."
+      );
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -221,16 +321,22 @@ export default function TablaSucursales() {
                       Cargando sucursales...
                     </td>
                   </tr>
+                ) : errorCarga ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 px-6 text-center text-sm text-red-400">
+                      {errorCarga}
+                    </td>
+                  </tr>
                 ) : sucursales.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 px-6 text-center text-sm text-gray-400">
-                      No hay sucursales registradas.
+                      No hay sucursales registradas en la base de datos.
                     </td>
                   </tr>
                 ) : sucursalesFiltradas.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 px-6 text-center text-sm text-gray-400">
-                      No se encontraron sucursales con "{busqueda}".
+                      No se encontraron sucursales con &quot;{busqueda}&quot;.
                     </td>
                   </tr>
                 ) : (
@@ -239,7 +345,10 @@ export default function TablaSucursales() {
                       key={sucursal.id}
                       {...sucursal}
                       onModificar={abrirEdicion}
-                      onEliminar={setSucursalEliminar}
+                      onEliminar={(id: number | string) => {
+                        setError("");
+                        setSucursalEliminar(id);
+                      }}
                     />
                   ))
                 )}
@@ -276,7 +385,8 @@ export default function TablaSucursales() {
                     name={campo.name}
                     value={sucursalEditar[campo.name as keyof Sucursales] as string}
                     onChange={manejarCambioEdicion}
-                    className="w-full rounded-lg border border-gray-600 bg-[#4c514d] px-4 py-2.5 text-white outline-none focus:border-[#d9a441]"
+                    disabled={guardando}
+                    className="w-full rounded-lg border border-gray-600 bg-[#4c514d] px-4 py-2.5 text-white outline-none focus:border-[#d9a441] disabled:opacity-60"
                   />
                 </div>
               ))}
@@ -295,7 +405,8 @@ export default function TablaSucursales() {
                   rows={2}
                   value={sucursalEditar.direccion}
                   onChange={manejarCambioEdicion}
-                  className="w-full rounded-lg border border-gray-600 bg-[#4c514d] px-4 py-2.5 text-white outline-none focus:border-[#d9a441]"
+                  disabled={guardando}
+                  className="w-full rounded-lg border border-gray-600 bg-[#4c514d] px-4 py-2.5 text-white outline-none focus:border-[#d9a441] disabled:opacity-60"
                 />
               </div>
 
@@ -309,6 +420,7 @@ export default function TablaSucursales() {
                       activo: e.target.checked,
                     })
                   }
+                  disabled={guardando}
                   className="accent-[#d9a441] w-4 h-4"
                 />
                 Sucursal activa
@@ -323,20 +435,22 @@ export default function TablaSucursales() {
               <div className="flex justify-end gap-3 pt-4">
                 <button
                   type="button"
+                  disabled={guardando}
                   onClick={() => {
                     setSucursalEditar(null);
                     setError("");
                   }}
-                  className="rounded-lg px-5 py-2.5 text-sm text-gray-300 hover:bg-[#39423b]"
+                  className="rounded-lg px-5 py-2.5 text-sm text-gray-300 hover:bg-[#39423b] disabled:opacity-50"
                 >
                   Cancelar
                 </button>
 
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#d9a441] px-5 py-2.5 text-sm font-semibold text-[#1f2420] hover:bg-[#e3b14f]"
+                  disabled={guardando}
+                  className="rounded-lg bg-[#d9a441] px-5 py-2.5 text-sm font-semibold text-[#1f2420] hover:bg-[#e3b14f] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Guardar cambios
+                  {guardando ? "Guardando..." : "Guardar cambios"}
                 </button>
               </div>
             </form>
@@ -357,21 +471,32 @@ export default function TablaSucursales() {
               Esta acción no se puede deshacer.
             </p>
 
+            {error && (
+              <p className="mt-3 text-xs font-medium text-red-400">
+                {error}
+              </p>
+            )}
+
             <div className="flex justify-end gap-3 mt-6">
               <button
                 type="button"
-                onClick={() => setSucursalEliminar(null)}
-                className="rounded-lg px-5 py-2.5 text-sm text-gray-300 hover:bg-[#39423b]"
+                disabled={guardando}
+                onClick={() => {
+                  setSucursalEliminar(null);
+                  setError("");
+                }}
+                className="rounded-lg px-5 py-2.5 text-sm text-gray-300 hover:bg-[#39423b] disabled:opacity-50"
               >
                 Cancelar
               </button>
 
               <button
                 type="button"
+                disabled={guardando}
                 onClick={confirmarEliminacion}
-                className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Eliminar
+                {guardando ? "Eliminando..." : "Eliminar"}
               </button>
             </div>
           </div>

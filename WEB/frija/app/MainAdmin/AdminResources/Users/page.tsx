@@ -1,38 +1,110 @@
-﻿
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import UsuarioBloque, { Usuario } from "./users_list";
 
-const STORAGE_KEY = "frija_usuarios_demo";
+// Dirección de tu API PHP
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-interface UsuarioDemo extends Usuario {
-  correo?: string;
-  telefono?: string;
+// Estructura que devuelve el backend PHP
+interface UsuarioAPI {
+  user_id: number | string;
+  first_name: string;
+  paternal_last_name: string;
+  maternal_last_name?: string | null;
+  email: string;
+  role: string;
+  status: string;
+}
+
+// Estructura de la respuesta HTTP
+interface RespuestaAPI {
+  status?: string;
+  data?: UsuarioAPI[];
+  error?: string;
 }
 
 export default function TablaUsuarios() {
   const [busqueda, setBusqueda] = useState("");
-  const [usuarios, setUsuarios] = useState<UsuarioDemo[]>([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [cargando, setCargando] = useState(true);
-  const [usuarioEditar, setUsuarioEditar] = useState<UsuarioDemo | null>(null);
-  const [usuarioEliminar, setUsuarioEliminar] = useState<UsuarioDemo | null>(null);
+  const [error, setError] = useState("");
+  const [usuarioEditar, setUsuarioEditar] = useState<Usuario | null>(null);
+  const [usuarioEliminar, setUsuarioEliminar] = useState<Usuario | null>(null);
   const [mensaje, setMensaje] = useState("");
 
+  // Obtener usuarios desde el backend
   useEffect(() => {
-    try {
-      const registros = localStorage.getItem(STORAGE_KEY);
+    const cargarUsuarios = async () => {
+      try {
+        setCargando(true);
+        setError("");
 
-      if (registros) {
-        setUsuarios(JSON.parse(registros));
+        if (!API_URL) {
+          throw new Error("No se ha configurado NEXT_PUBLIC_API_URL.");
+        }
+
+        // IMPORTANTE: cambia "token" por la clave que realmente
+        // utiliza tu sistema de autenticación para guardar el JWT.
+        const token = sessionStorage.getItem("token");
+
+        if (!token) {
+          throw new Error(
+            "No se encontró el token de sesión. Inicia sesión nuevamente."
+          );
+        }
+
+        const respuesta = await fetch(`${API_URL}/users`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          cache: "no-store",
+        });
+
+        const resultado: RespuestaAPI = await respuesta.json();
+
+        if (!respuesta.ok) {
+          throw new Error(
+            resultado.error || "No se pudieron obtener los usuarios."
+          );
+        }
+
+        if (!Array.isArray(resultado.data)) {
+          throw new Error(
+            "La respuesta de la API no contiene una lista de usuarios válida."
+          );
+        }
+
+        // Adaptar los datos del backend al formato del frontend
+        const usuariosAdaptados: Usuario[] = resultado.data.map((user) => ({
+          id: user.user_id,
+          nombre: [
+            user.first_name,
+            user.paternal_last_name,
+            user.maternal_last_name,
+          ]
+            .filter(Boolean)
+            .join(" "),
+          rol: user.role,
+          activo: user.status === "ACTIVE",
+        }));
+
+        setUsuarios(usuariosAdaptados);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Ocurrió un error al cargar los usuarios."
+        );
+      } finally {
+        setCargando(false);
       }
-    } catch (error) {
-      console.error("Error al cargar usuarios:", error);
-      setUsuarios([]);
-    } finally {
-      setCargando(false);
-    }
+    };
+
+    cargarUsuarios();
   }, []);
 
   const usuariosFiltrados = usuarios.filter(
@@ -41,43 +113,29 @@ export default function TablaUsuarios() {
       (usuario.rol ?? "").toLowerCase().includes(busqueda.toLowerCase())
   );
 
+  // NOTA: por ahora los cambios solo se aplican en pantalla (estado local).
+  // Aún no se envían a la base de datos.
   const guardarCambios = () => {
     if (!usuarioEditar || !usuarioEditar.nombre.trim() || !usuarioEditar.rol) {
       setMensaje("El nombre y el rol son obligatorios.");
       return;
     }
 
-    const usuariosActualizados = usuarios.map((usuario) =>
-      usuario.id === usuarioEditar.id ? usuarioEditar : usuario
+    setUsuarios(
+      usuarios.map((usuario) =>
+        usuario.id === usuarioEditar.id ? usuarioEditar : usuario
+      )
     );
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(usuariosActualizados));
-      setUsuarios(usuariosActualizados);
-      setUsuarioEditar(null);
-      setMensaje("Usuario actualizado correctamente.");
-    } catch (error) {
-      console.error("Error al actualizar usuario:", error);
-      setMensaje("No fue posible guardar los cambios.");
-    }
+    setUsuarioEditar(null);
+    setMensaje("Usuario actualizado (solo en pantalla, no se guardó en la base).");
   };
 
   const eliminarUsuario = () => {
     if (!usuarioEliminar) return;
 
-    const usuariosActualizados = usuarios.filter(
-      (usuario) => usuario.id !== usuarioEliminar.id
-    );
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(usuariosActualizados));
-      setUsuarios(usuariosActualizados);
-      setUsuarioEliminar(null);
-      setMensaje("Usuario eliminado correctamente.");
-    } catch (error) {
-      console.error("Error al eliminar usuario:", error);
-      setMensaje("No fue posible eliminar el usuario.");
-    }
+    setUsuarios(usuarios.filter((usuario) => usuario.id !== usuarioEliminar.id));
+    setUsuarioEliminar(null);
+    setMensaje("Usuario eliminado (solo en pantalla, no se eliminó de la base).");
   };
 
   return (
@@ -117,9 +175,7 @@ export default function TablaUsuarios() {
           </div>
         </div>
 
-        {mensaje && (
-          <p className="mb-4 text-sm text-[#d9a441]">{mensaje}</p>
-        )}
+        {mensaje && <p className="mb-4 text-sm text-[#d9a441]">{mensaje}</p>}
 
         <div className="bg-[#2a302b] rounded-xl border border-gray-800 overflow-hidden">
           <div className="overflow-x-auto">
@@ -139,12 +195,22 @@ export default function TablaUsuarios() {
                       Cargando usuarios...
                     </td>
                   </tr>
+                ) : error ? (
+                  <tr>
+                    <td colSpan={3} className="py-10 px-6 text-center text-sm text-red-400">
+                      {error}
+                    </td>
+                  </tr>
+                ) : usuarios.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-10 px-6 text-center text-sm text-gray-400">
+                      No hay usuarios registrados en la base de datos.
+                    </td>
+                  </tr>
                 ) : usuariosFiltrados.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="py-10 px-6 text-center text-sm text-gray-400">
-                      {busqueda
-                        ? `No se encontraron usuarios con "${busqueda}".`
-                        : "No hay usuarios registrados."}
+                      No se encontraron usuarios con &ldquo;{busqueda}&rdquo;.
                     </td>
                   </tr>
                 ) : (
